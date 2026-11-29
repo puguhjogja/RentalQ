@@ -1,330 +1,777 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Rencana Anggaran Belanja</title>
-    <!-- Library CDN stabil untuk GitHub Pages -->
-    <script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-        }
-        body {
-            padding: 20px;
-            background-color: #f0f4f8;
-        }
-        .container {
-            max-width: 950px;
-            margin: 0 auto;
-            background: white;
-            padding: 30px;
-            border-radius: 12px;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
-        }
-        h1 {
-            text-align: center;
-            color: #2c3e50;
-            margin-bottom: 25px;
-            font-size: 1.7rem;
-        }
-        .form-group {
-            margin-bottom: 15px;
-        }
-        label {
-            display: block;
-            margin-bottom: 5px;
-            font-weight: 600;
-            color: #34495e;
-        }
-        input, textarea {
-            width: 100%;
-            padding: 10px;
-            border: 1px solid #ddd;
-            border-radius: 6px;
-            font-size: 14px;
-        }
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            margin: 20px 0;
-        }
-        th, td {
-            border: 1px solid #ddd;
-            padding: 10px;
-            text-align: center;
-        }
-        th {
-            background-color: #3498db;
-            color: white;
-        }
-        input {
-            width: 95%;
-        }
-        .btn {
-            padding: 10px 20px;
-            border: none;
-            border-radius: 6px;
-            cursor: pointer;
-            font-size: 14px;
-            font-weight: 600;
-            margin: 5px;
-            transition: opacity 0.2s;
-        }
-        .btn-add {
-            background-color: #2ecc71;
-            color: white;
-        }
-        .btn-delete {
-            background-color: #e74c3c;
-            color: white;
-        }
-        .btn-excel { background-color: #27ae60; color: white; }
-        .btn-pdf { background-color: #d35400; color: white; }
-        .btn:hover {
-            opacity: 0.9;
-        }
-        .total-row {
-            font-weight: bold;
-            background-color: #f8f9fa;
-            font-size: 16px;
-        }
-        .project-info {
-            margin-bottom: 20px;
-            padding: 15px;
-            background-color: #eef2f5;
-            border-radius: 8px;
-        }
-        .download-section {
-            margin-top: 25px;
-            padding: 20px;
-            background-color: #f0f8ff;
-            border-radius: 8px;
-        }
-        .download-section h3 {
-            margin-bottom: 12px;
-            color: #2c3e50;
-        }
-        .btn-row {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 8px;
-        }
-        @media print {
-            .no-print { display: none !important; }
-        }
-        @media (max-width: 600px) {
-            .container { padding: 15px; }
-            table { font-size: 0.85rem; }
-            .btn { padding: 10px 15px; font-size: 0.9rem; }
-        }
-    </style>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>WA Blaster & Data Viewer</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #0f172a;
+    --card: #1e293b;
+    --card2: #273449;
+    --primary: #25d366;
+    --primary-2: #128c7e;
+    --accent: #3b82f6;
+    --danger: #ef4444;
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+    --border: #334155;
+  }
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 16px;
+  }
+  .hidden { display: none !important; }
+
+  #loginView {
+    max-width: 420px; margin: 60px auto;
+    background: var(--card);
+    border-radius: 20px; padding: 36px 28px;
+    box-shadow: 0 20px 60px rgba(0,0,0,.5);
+    border: 1px solid var(--border);
+  }
+  #loginView h1 {
+    font-size: 24px; margin-bottom: 6px; text-align: center;
+    background: linear-gradient(90deg, var(--primary), var(--accent));
+    -webkit-background-clip: text; background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  #loginView p { color: var(--muted); text-align: center; margin-bottom: 24px; font-size: 14px; }
+  .input-group { margin-bottom: 16px; }
+  .input-group label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 6px; }
+  .input-group input {
+    width: 100%; padding: 12px 14px;
+    background: var(--card2); border: 1px solid var(--border);
+    border-radius: 10px; color: var(--text); font-size: 15px;
+    transition: all .2s;
+  }
+  .input-group input:focus {
+    outline: none; border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(37,211,102,.15);
+  }
+  .btn {
+    width: 100%; padding: 12px;
+    border: none; border-radius: 10px; cursor: pointer;
+    font-size: 15px; font-weight: 600; transition: all .2s;
+  }
+  .btn-primary {
+    background: linear-gradient(135deg, var(--primary), var(--primary-2));
+    color: #fff;
+  }
+  .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 8px 20px rgba(37,211,102,.4); }
+  .btn-primary:disabled { opacity: .5; cursor: not-allowed; transform: none; }
+
+  #mainView { max-width: 1200px; margin: 0 auto; }
+  header {
+    display: flex; flex-wrap: wrap; gap: 12px;
+    justify-content: space-between; align-items: center;
+    padding: 16px 20px; background: var(--card);
+    border-radius: 16px; border: 1px solid var(--border);
+    margin-bottom: 16px;
+  }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .brand-logo {
+    width: 42px; height: 42px; border-radius: 12px;
+    background: linear-gradient(135deg, var(--primary), var(--primary-2));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px;
+  }
+  .brand h2 { font-size: 18px; }
+  .brand small { color: var(--muted); font-size: 12px; }
+  .user-info { display: flex; align-items: center; gap: 12px; }
+  .user-badge {
+    background: var(--card2); padding: 8px 14px; border-radius: 10px;
+    font-size: 13px; border: 1px solid var(--border); line-height: 1.4;
+  }
+  .user-badge b { color: var(--primary); }
+  .btn-logout {
+    padding: 8px 16px; background: var(--danger); color: #fff;
+    border: none; border-radius: 8px; cursor: pointer; font-size: 13px;
+  }
+
+  .tabs {
+    display: flex; gap: 8px; margin-bottom: 16px; overflow-x: auto;
+    padding-bottom: 4px;
+  }
+  .tab {
+    padding: 10px 20px; background: var(--card); border: 1px solid var(--border);
+    border-radius: 10px; cursor: pointer; white-space: nowrap;
+    color: var(--muted); font-size: 14px; transition: all .2s;
+  }
+  .tab.active {
+    background: linear-gradient(135deg, var(--primary), var(--primary-2));
+    color: #fff; border-color: transparent;
+  }
+
+  .card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 16px; padding: 20px; margin-bottom: 16px;
+  }
+  .card h3 {
+    font-size: 16px; margin-bottom: 14px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .card h3::before {
+    content: ''; width: 4px; height: 18px; border-radius: 2px;
+    background: linear-gradient(180deg, var(--primary), var(--accent));
+  }
+
+  .toolbar { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+  .btn-sm {
+    padding: 9px 16px; border: none; border-radius: 8px;
+    cursor: pointer; font-size: 13px; font-weight: 600;
+    display: inline-flex; align-items: center; gap: 6px;
+    transition: all .2s; color: #fff;
+  }
+  .btn-sm:hover { transform: translateY(-1px); }
+  .btn-sm:disabled { opacity: .5; cursor: not-allowed; transform: none; }
+  .btn-excel { background: #16a34a; }
+  .btn-csv   { background: #0ea5e9; }
+  .btn-pdf   { background: #dc2626; }
+  .btn-wa    { background: linear-gradient(135deg, var(--primary), var(--primary-2)); }
+  .btn-ghost { background: var(--card2); color: var(--text); border: 1px solid var(--border); }
+
+  .table-wrap { overflow-x: auto; border-radius: 10px; border: 1px solid var(--border); }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 600px; }
+  thead th {
+    background: var(--card2); padding: 12px 14px;
+    text-align: left; color: var(--muted);
+    font-weight: 600; position: sticky; top: 0;
+    border-bottom: 1px solid var(--border);
+  }
+  tbody td { padding: 10px 14px; border-bottom: 1px solid var(--border); }
+  tbody tr:hover { background: rgba(255,255,255,.02); }
+  .empty { text-align: center; padding: 30px; color: var(--muted); }
+
+  .form-row { display: flex; flex-wrap: wrap; gap: 12px; }
+  .form-row > * { flex: 1 1 200px; }
+  .form-group label {
+    display: block; font-size: 13px; color: var(--muted); margin-bottom: 6px;
+  }
+  .form-group input, .form-group textarea, .form-group select {
+    width: 100%; padding: 10px 12px;
+    background: var(--card2); border: 1px solid var(--border);
+    border-radius: 8px; color: var(--text); font-size: 14px;
+    font-family: inherit;
+  }
+  .form-group textarea { resize: vertical; min-height: 110px; }
+  .form-group input:focus, .form-group textarea:focus, .form-group select:focus {
+    outline: none; border-color: var(--primary);
+  }
+
+  .preview {
+    background: var(--card2); border-radius: 10px; padding: 14px;
+    font-size: 13px; white-space: pre-wrap; word-break: break-word;
+    border: 1px dashed var(--border); color: #cbd5e1; margin-top: 10px;
+  }
+  .preview b { color: var(--primary); }
+
+  .progress-bar {
+    width: 100%; height: 10px; background: var(--card2);
+    border-radius: 5px; overflow: hidden; margin: 12px 0;
+  }
+  .progress-fill {
+    height: 100%; width: 0%;
+    background: linear-gradient(90deg, var(--primary), var(--accent));
+    transition: width .3s;
+  }
+  .log-box {
+    max-height: 220px; overflow-y: auto; background: #0b1220;
+    border-radius: 10px; padding: 12px; font-family: 'Consolas', monospace;
+    font-size: 12px; border: 1px solid var(--border);
+  }
+  .log-box .ok  { color: #4ade80; }
+  .log-box .err { color: #f87171; }
+  .log-box .info{ color: #60a5fa; }
+
+  .toast {
+    position: fixed; bottom: 24px; right: 24px;
+    padding: 14px 20px; border-radius: 10px; font-size: 14px;
+    background: var(--card); border: 1px solid var(--border);
+    box-shadow: 0 10px 30px rgba(0,0,0,.4);
+    z-index: 9999; opacity: 0; transform: translateY(20px);
+    transition: all .3s; max-width: 320px;
+  }
+  .toast.show { opacity: 1; transform: translateY(0); }
+  .toast.success { border-color: var(--primary); }
+  .toast.error   { border-color: var(--danger); }
+
+  .pagination {
+    display: flex; flex-wrap: wrap; align-items: center;
+    justify-content: space-between; gap: 10px; margin-top: 14px;
+    font-size: 13px; color: var(--muted);
+  }
+  .pagination .btn-sm { padding: 7px 14px; }
+
+  @media (max-width: 640px) {
+    body { padding: 10px; }
+    header { padding: 14px; }
+    .card { padding: 16px; }
+    .brand h2 { font-size: 16px; }
+    #loginView { margin: 20px auto; padding: 28px 20px; }
+    .user-badge { font-size: 11px; padding: 6px 10px; }
+  }
+
+  .loading {
+    display: inline-block; width: 16px; height: 16px;
+    border: 2px solid rgba(255,255,255,.3);
+    border-top-color: #fff; border-radius: 50%;
+    animation: spin .8s linear infinite;
+    vertical-align: middle; margin-right: 6px;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .banner-error {
+    background: #7f1d1d; border: 1px solid var(--danger);
+    padding: 12px 16px; border-radius: 10px; margin-bottom: 16px;
+    font-size: 13px; display: none;
+  }
+</style>
 </head>
 <body>
-    <div class="container">
-        <h1>Rencana Anggaran Belanja</h1>
-        
-        <div class="project-info no-print">
-            <div class="form-group">
-                <label for="namaProyek">Nama Proyek</label>
-                <input type="text" id="namaProyek" placeholder="Masukkan nama proyek">
-            </div>
-            <div class="form-group">
-                <label for="lokasiProyek">Lokasi Proyek</label>
-                <input type="text" id="lokasiProyek" placeholder="Masukkan lokasi proyek">
-            </div>
-            <div class="form-group">
-                <label for="tanggal">Tanggal Penyusunan</label>
-                <input type="date" id="tanggal">
-            </div>
-            <div class="form-group">
-                <label for="penyusun">Disusun Oleh</label>
-                <input type="text" id="penyusun" placeholder="Nama penyusun anggaran">
-            </div>
-        </div>
 
-        <div id="laporanArea">
-            <table id="tabelAnggaran">
-                <thead>
-                    <tr>
-                        <th>No</th>
-                        <th>Uraian Pekerjaan / Barang</th>
-                        <th>Satuan</th>
-                        <th>Volume</th>
-                        <th>Harga Satuan (Rp)</th>
-                        <th>Jumlah (Rp)</th>
-                        <th class="no-print">Aksi</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr class="baris-data">
-                        <td class="nomor">1</td>
-                        <td><input type="text" class="uraian" placeholder="Nama pekerjaan"></td>
-                        <td><input type="text" class="satuan" placeholder="Unit/m2/dll"></td>
-                        <td><input type="number" class="volume" min="0" step="0.01" oninput="hitungJumlah(this)"></td>
-                        <td><input type="number" class="hargaSatuan" min="0" step="100" oninput="hitungJumlah(this)"></td>
-                        <td class="jumlah">0</td>
-                        <td class="no-print"><button class="btn btn-delete" onclick="hapusBaris(this)">Hapus</button></td>
-                    </tr>
-                </tbody>
-                <tfoot>
-                    <tr class="total-row">
-                        <td colspan="5">TOTAL ANGGARAN</td>
-                        <td id="totalAnggaran">Rp 0</td>
-                        <td class="no-print"></td>
-                    </tr>
-                </tfoot>
-            </table>
-        </div>
+<div id="bannerError" class="banner-error"></div>
 
-        <button class="btn btn-add no-print" onclick="tambahBaris()">+ Tambah Baris Anggaran</button>
+<!-- ================= LOGIN ================= -->
+<div id="loginView">
+  <h1>💬 WA Blaster</h1>
+  <p>Masuk untuk mengakses aplikasi</p>
+  <form id="loginForm">
+    <div class="input-group">
+      <label>Username</label>
+      <input type="text" id="loginUser" required autocomplete="username" />
+    </div>
+    <div class="input-group">
+      <label>Password</label>
+      <input type="password" id="loginPass" required autocomplete="current-password" />
+    </div>
+    <button type="submit" class="btn btn-primary" id="loginBtn">Masuk</button>
+  </form>
+</div>
 
-        <div class="download-section no-print">
-            <h3>💾 Unduh Laporan RAB</h3>
-            <div class="btn-row">
-                <button class="btn btn-excel" onclick="unduhExcel()">📊 Unduh (.Excel)</button>
-                <button class="btn btn-pdf" onclick="unduhPDF()">📑 Unduh (.PDF)</button>
-            </div>
+<!-- ================= MAIN ================= -->
+<div id="mainView" class="hidden">
+  <header>
+    <div class="brand">
+      <div class="brand-logo">💬</div>
+      <div>
+        <h2>WA Blaster & Data Viewer</h2>
+        <small>Aplikasi pengiriman pesan &amp; data</small>
+      </div>
+    </div>
+    <div class="user-info">
+      <div class="user-badge">
+        👤 <b id="headerUser">-</b><br>
+        <small>Exp: <span id="headerExp">-</span></small>
+      </div>
+      <button class="btn-logout" onclick="doLogout()">Logout</button>
+    </div>
+  </header>
+
+  <div class="tabs">
+    <div class="tab active" data-tab="tabData">📊 Data Hasil Pencarian</div>
+    <div class="tab" data-tab="tabImport">🔗 Import URL</div>
+    <div class="tab" data-tab="tabBlast">📤 WA Blaster</div>
+  </div>
+
+  <div id="tabData" class="tab-content">
+    <div class="card">
+      <h3>Data Hasil Pencarian</h3>
+      <div class="toolbar">
+        <button class="btn-sm btn-excel" onclick="downloadFile('xlsx')">⬇️ Excel</button>
+        <button class="btn-sm btn-csv"   onclick="downloadFile('csv')">⬇️ CSV</button>
+        <button class="btn-sm btn-pdf"   onclick="downloadFile('pdf')">⬇️ PDF</button>
+        <button class="btn-sm btn-ghost" onclick="loadData()">🔄 Refresh</button>
+      </div>
+      <div id="dataLoading" class="empty">Memuat data...</div>
+      <div id="dataTableWrap" class="hidden">
+        <div class="table-wrap">
+          <table id="dataTable">
+            <thead><tr id="dataHead"></tr></thead>
+            <tbody id="dataBody"></tbody>
+          </table>
         </div>
+        <div class="pagination">
+          <div id="pageInfo"></div>
+          <div>
+            <button class="btn-sm btn-ghost" id="prevBtn" onclick="changePage(-1)">‹ Prev</button>
+            <button class="btn-sm btn-ghost" id="nextBtn" onclick="changePage(1)">Next ›</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="tabImport" class="tab-content hidden">
+    <div class="card">
+      <h3>Edit Cell importURL!A2</h3>
+      <p style="color:var(--muted);font-size:13px;margin-bottom:12px;">
+        Hanya cell <b>A2</b> pada sheet <b>importURL</b> yang bisa diedit.
+      </p>
+      <div class="form-group">
+        <label>URL (Cell A2)</label>
+        <input type="text" id="importUrlInput" placeholder="https://..." />
+      </div>
+      <div style="margin-top:14px; display:flex; gap:10px; flex-wrap:wrap;">
+        <button class="btn-sm btn-wa" onclick="saveImportUrl()">💾 Simpan</button>
+        <button class="btn-sm btn-ghost" onclick="loadImportUrl()">🔄 Reload</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="tabBlast" class="tab-content hidden">
+    <div class="card">
+      <h3>Template Pesan WhatsApp</h3>
+      <div class="form-group">
+        <label>Isi Pesan (gunakan <b>{name}</b> untuk sapaan otomatis)</label>
+        <textarea id="waMessage" placeholder="Halo {name}, ...">Halo {name}, apa kabar? Kami ingin menginformasikan sesuatu yang penting untuk Anda.</textarea>
+      </div>
+      <div class="preview" id="waPreview"></div>
     </div>
 
-    <script>
-        document.getElementById('tanggal').valueAsDate = new Date();
+    <div class="card">
+      <h3>Pengaturan Pengiriman</h3>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Delay Minimum (detik)</label>
+          <input type="number" id="delayMin" value="5" min="1" />
+        </div>
+        <div class="form-group">
+          <label>Delay Maksimum (detik)</label>
+          <input type="number" id="delayMax" value="15" min="1" />
+        </div>
+        <div class="form-group">
+          <label>Mode Pengiriman</label>
+          <select id="sendMode">
+            <option value="wa_link">Buka link WA (wa.me) per nomor</option>
+            <option value="api_url">Kirim via URL API (Server)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>API URL (jika mode API)</label>
+          <input type="text" id="apiUrl" placeholder="https://api.../{phone}&amp;text={message}" />
+        </div>
+      </div>
+      <div class="toolbar" style="margin-top:14px;">
+        <button class="btn-sm btn-wa" id="startBlastBtn" onclick="startBlast()">🚀 Mulai Kirim Massal</button>
+        <button class="btn-sm btn-ghost" id="stopBlastBtn" onclick="stopBlast()" disabled>⏹ Stop</button>
+        <button class="btn-sm btn-ghost" onclick="loadRecipients(true)">🔄 Muat Ulang Penerima</button>
+      </div>
+      <div style="font-size:13px;color:var(--muted);margin-bottom:8px;">
+        Total penerima: <b id="totalRecipients" style="color:var(--primary)">0</b>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+      <div id="blastStatus" style="font-size:13px;color:var(--muted);margin-bottom:10px;">Siap memulai...</div>
+      <div class="log-box" id="logBox"></div>
+    </div>
+  </div>
+</div>
 
-        function tambahBaris() {
-            const tbody = document.querySelector('#tabelAnggaran tbody');
-            const barisBaru = document.querySelector('.baris-data').cloneNode(true);
-            barisBaru.querySelectorAll('input').forEach(input => input.value = '');
-            barisBaru.querySelector('.jumlah').textContent = '0';
-            tbody.appendChild(barisBaru);
-            perbaruiNomorUrut();
+<div class="toast" id="toast"></div>
+
+<script>
+/*******************************************************
+ * KONFIGURASI
+ * ⚠️  GANTI dengan URL Web App Apps Script Anda.
+ * Contoh: https://script.google.com/macros/s/XXXXXXX/exec
+ *******************************************************/
+const APP_CONFIG = {
+  API_URL: 'https://script.google.com/macros/s/AKfycbw7nTw7vNxzTssygmUsikOBBUfIjykE0Oub7dN6OpPymsM8Ts4434MSKDXpJARWGHtl0Q/exec'
+};
+
+/*******************************************************
+ * STATE
+ *******************************************************/
+let TOKEN = null;
+let USER = null;
+let PAGE = 1;
+let PAGE_SIZE = 20;
+let TOTAL_PAGES = 1;
+let RECIPIENTS = [];
+let BLAST_RUNNING = false;
+let BLAST_CANCEL = false;
+let JSONP_SEQ = 0;
+
+/*******************************************************
+ * UTIL
+ *******************************************************/
+function $(id){ return document.getElementById(id); }
+
+function showToast(msg, type){
+  type = type || 'success';
+  const t = $('toast');
+  t.textContent = msg;
+  t.className = 'toast show ' + type;
+  clearTimeout(t._tid);
+  t._tid = setTimeout(function(){ t.className = 'toast ' + type; }, 3500);
+}
+function showBanner(msg){
+  const b = $('bannerError');
+  b.textContent = msg;
+  b.style.display = 'block';
+}
+function hideBanner(){ $('bannerError').style.display = 'none'; }
+
+function escapeHtml(s){
+  return String(s === null || s === undefined ? '' : s)
+    .replace(/[&<>"']/g, function(c){
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+    });
+}
+
+/**
+ * JSONP call ke Apps Script (menghindari masalah CORS).
+ */
+function callGS(fn){
+  var args = Array.prototype.slice.call(arguments, 1);
+  return new Promise(function(resolve, reject){
+    var cbName = '__jsonp_cb_' + (++JSONP_SEQ) + '_' + Date.now();
+    var script = document.createElement('script');
+    var timeout = setTimeout(function(){
+      cleanup();
+      reject(new Error('Timeout memanggil server (30s). Periksa API_URL.'));
+    }, 30000);
+
+    function cleanup(){
+      clearTimeout(timeout);
+      try { delete window[cbName]; } catch(e){ window[cbName] = undefined; }
+      if (script.parentNode) script.parentNode.removeChild(script);
+    }
+
+    window[cbName] = function(data){
+      cleanup();
+      resolve(data);
+    };
+
+    var url = APP_CONFIG.API_URL +
+      '?fn=' + encodeURIComponent(fn) +
+      '&args=' + encodeURIComponent(JSON.stringify(args)) +
+      '&callback=' + encodeURIComponent(cbName) +
+      '&_t=' + Date.now();
+
+    script.src = url;
+    script.onerror = function(){
+      cleanup();
+      reject(new Error('Gagal menghubungi server. Periksa API_URL & deployment.'));
+    };
+    document.body.appendChild(script);
+  });
+}
+
+function logLine(msg, cls){
+  cls = cls || 'info';
+  var box = $('logBox');
+  var line = document.createElement('div');
+  line.className = cls;
+  line.textContent = '[' + new Date().toLocaleTimeString() + '] ' + msg;
+  box.appendChild(line);
+  box.scrollTop = box.scrollHeight;
+}
+
+/*******************************************************
+ * LOGIN
+ *******************************************************/
+$('loginForm').addEventListener('submit', async function(e){
+  e.preventDefault();
+  hideBanner();
+  var btn = $('loginBtn');
+  var user = $('loginUser').value.trim();
+  var pass = $('loginPass').value;
+  btn.disabled = true;
+  btn.innerHTML = '<span class="loading"></span> Memproses...';
+  try {
+    var res = await callGS('login', user, pass);
+    if (!res || !res.ok) {
+      showToast((res && res.msg) || 'Login gagal', 'error');
+    } else {
+      TOKEN = res.token;
+      USER = res;
+      localStorage.setItem('wa_token', TOKEN);
+      localStorage.setItem('wa_user', JSON.stringify(res));
+      showToast('Login berhasil!');
+      enterApp();
+    }
+  } catch (err) {
+    showBanner('❌ ' + err.message);
+    showToast('Error: ' + err.message, 'error');
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = 'Masuk';
+  }
+});
+
+async function tryAutoLogin(){
+  var saved = localStorage.getItem('wa_token');
+  if (!saved) return;
+  try {
+    var valid = await callGS('validateToken', saved);
+    if (valid && valid.username) {
+      TOKEN = saved;
+      USER = JSON.parse(localStorage.getItem('wa_user') || '{}');
+      USER.username = valid.username;
+      USER.role = valid.role;
+      USER.expired = valid.expired;
+      enterApp();
+    } else {
+      localStorage.removeItem('wa_token');
+      localStorage.removeItem('wa_user');
+    }
+  } catch(e){
+    // biarkan diam; user bisa login manual
+  }
+}
+
+function doLogout(){
+  TOKEN = null; USER = null;
+  localStorage.removeItem('wa_token');
+  localStorage.removeItem('wa_user');
+  $('mainView').classList.add('hidden');
+  $('loginView').classList.remove('hidden');
+}
+
+function enterApp(){
+  hideBanner();
+  $('loginView').classList.add('hidden');
+  $('mainView').classList.remove('hidden');
+  $('headerUser').textContent = USER.username || '-';
+  $('headerExp').textContent = USER.expired || '-';
+  loadData();
+  loadImportUrl();
+  updatePreview();
+}
+
+/*******************************************************
+ * TABS
+ *******************************************************/
+document.querySelectorAll('.tab').forEach(function(tab){
+  tab.addEventListener('click', function(){
+    document.querySelectorAll('.tab').forEach(function(t){ t.classList.remove('active'); });
+    tab.classList.add('active');
+    document.querySelectorAll('.tab-content').forEach(function(c){ c.classList.add('hidden'); });
+    $(tab.dataset.tab).classList.remove('hidden');
+    if (tab.dataset.tab === 'tabBlast') loadRecipients();
+  });
+});
+
+/*******************************************************
+ * DATA TABLE
+ *******************************************************/
+async function loadData(){
+  var dl = $('dataLoading');
+  dl.classList.remove('hidden');
+  dl.textContent = 'Memuat data...';
+  $('dataTableWrap').classList.add('hidden');
+  try {
+    var res = await callGS('getResultData', TOKEN, PAGE, PAGE_SIZE);
+    if (!res || !res.ok) { dl.textContent = (res && res.msg) || 'Gagal memuat.'; return; }
+
+    if (!res.rows.length) {
+      dl.textContent = 'Belum ada data pada sheet Hasil Pencarian.';
+      return;
+    }
+
+    $('dataHead').innerHTML = res.headers.map(function(h){
+      return '<th>' + escapeHtml(h) + '</th>';
+    }).join('');
+
+    $('dataBody').innerHTML = res.rows.map(function(r){
+      return '<tr>' + r.map(function(c){
+        return '<td>' + escapeHtml(c) + '</td>';
+      }).join('') + '</tr>';
+    }).join('');
+
+    TOTAL_PAGES = res.totalPages;
+    PAGE = res.page;
+
+    var startNo = (PAGE - 1) * PAGE_SIZE + 1;
+    var endNo = Math.min(PAGE * PAGE_SIZE, res.total);
+    $('pageInfo').textContent = 'Menampilkan ' + startNo + '–' + endNo +
+      ' dari ' + res.total + ' data (hal ' + PAGE + '/' + TOTAL_PAGES + ')';
+    $('prevBtn').disabled = PAGE <= 1;
+    $('nextBtn').disabled = PAGE >= TOTAL_PAGES;
+
+    dl.classList.add('hidden');
+    $('dataTableWrap').classList.remove('hidden');
+  } catch (err) {
+    dl.textContent = 'Error: ' + err.message;
+    showBanner('❌ ' + err.message);
+  }
+}
+
+function changePage(delta){
+  var next = PAGE + delta;
+  if (next < 1 || next > TOTAL_PAGES) return;
+  PAGE = next;
+  loadData();
+}
+
+/*******************************************************
+ * DOWNLOAD
+ *******************************************************/
+async function downloadFile(format){
+  showToast('Menyiapkan file ' + format.toUpperCase() + '...');
+  try {
+    var res = await callGS('exportData', TOKEN, format);
+    if (!res || !res.ok) {
+      showToast((res && res.msg) || 'Gagal export', 'error');
+      return;
+    }
+    var bin = atob(res.b64);
+    var arr = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+    var blob = new Blob([arr], { type: res.mime });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url; a.download = res.name;
+    document.body.appendChild(a); a.click();
+    document.body.removeChild(a);
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 5000);
+    showToast('File berhasil diunduh.');
+  } catch (err) {
+    showToast('Error: ' + err.message, 'error');
+  }
+}
+
+/*******************************************************
+ * IMPORT URL
+ *******************************************************/
+async function loadImportUrl(){
+  try {
+    var res = await callGS('getImportURL', TOKEN);
+    if (res && res.ok) $('importUrlInput').value = res.value || '';
+  } catch(e){}
+}
+async function saveImportUrl(){
+  var val = $('importUrlInput').value;
+  try {
+    var res = await callGS('updateImportURL', TOKEN, val);
+    if (res && res.ok) showToast('URL berhasil disimpan ke A2.');
+    else showToast((res && res.msg) || 'Gagal menyimpan.', 'error');
+  } catch(e){
+    showToast('Error: ' + e.message, 'error');
+  }
+}
+
+/*******************************************************
+ * BLAST
+ *******************************************************/
+async function loadRecipients(showNotif){
+  try {
+    var res = await callGS('getRecipients', TOKEN);
+    if (!res || !res.ok) { showToast((res && res.msg) || 'Gagal.', 'error'); return; }
+    RECIPIENTS = res.recipients || [];
+    $('totalRecipients').textContent = RECIPIENTS.length;
+    if (showNotif) showToast('Penerima dimuat: ' + RECIPIENTS.length);
+  } catch(e) {
+    showToast('Error: ' + e.message, 'error');
+  }
+}
+
+function updatePreview(){
+  var raw = $('waMessage').value || '';
+  var sampleName = (RECIPIENTS[0] && RECIPIENTS[0].name) || 'Pelanggan';
+  var preview = raw.replace(/\{name\}/g, sampleName);
+  $('waPreview').innerHTML = '<b>Contoh untuk penerima pertama:</b>\n' + escapeHtml(preview);
+}
+$('waMessage').addEventListener('input', updatePreview);
+
+function randDelay(min, max){
+  return Math.floor(Math.random() * (max - min + 1)) + min;
+}
+function sleep(ms){
+  return new Promise(function(res){ setTimeout(res, ms); });
+}
+
+async function startBlast(){
+  if (BLAST_RUNNING) return;
+  if (!RECIPIENTS.length) { showToast('Tidak ada penerima.', 'error'); return; }
+  var rawMsg = $('waMessage').value.trim();
+  if (!rawMsg) { showToast('Isi pesan kosong.', 'error'); return; }
+
+  var dMin = Math.max(1, parseInt($('delayMin').value) || 5);
+  var dMax = Math.max(dMin, parseInt($('delayMax').value) || 15);
+  var mode = $('sendMode').value;
+  var apiUrl = $('apiUrl').value.trim();
+
+  BLAST_RUNNING = true;
+  BLAST_CANCEL = false;
+  $('startBlastBtn').disabled = true;
+  $('stopBlastBtn').disabled = false;
+  $('logBox').innerHTML = '';
+  $('progressFill').style.width = '0%';
+  logLine('Mulai mengirim ' + RECIPIENTS.length + ' pesan...', 'info');
+
+  var sent = 0, failed = 0;
+
+  for (var i = 0; i < RECIPIENTS.length; i++) {
+    if (BLAST_CANCEL) { logLine('Dibatalkan oleh user.', 'err'); break; }
+    var r = RECIPIENTS[i];
+    var msg = rawMsg.replace(/\{name\}/g, r.name || 'Pelanggan');
+
+    try {
+      var res = await callGS('sendSingleWA', TOKEN, r.phone, msg,
+        mode === 'api_url' ? apiUrl : '');
+      if (!res || !res.ok) {
+        failed++;
+        logLine('❌ ' + r.name + ' (' + r.phone + ') — ' +
+          ((res && res.msg) || 'gagal'), 'err');
+      } else {
+        sent++;
+        if (res.method === 'wa_link') {
+          window.open(res.url, '_blank');
+          logLine('✅ ' + r.name + ' (' + r.phone + ') — tab WA dibuka', 'ok');
+        } else {
+          logLine('✅ ' + r.name + ' (' + r.phone + ') — terkirim via API', 'ok');
         }
+      }
+    } catch(e) {
+      failed++;
+      logLine('❌ ' + r.name + ' (' + r.phone + ') — ' + e.message, 'err');
+    }
 
-        function hapusBaris(tombol) {
-            const tbody = document.querySelector('#tabelAnggaran tbody');
-            if (tbody.children.length > 1) {
-                tombol.closest('tr').remove();
-                perbaruiNomorUrut();
-                hitungTotal();
-            } else {
-                alert('Minimal harus ada satu baris anggaran!');
-            }
-        }
+    var progress = Math.round(((i + 1) / RECIPIENTS.length) * 100);
+    $('progressFill').style.width = progress + '%';
+    $('blastStatus').textContent =
+      'Progres: ' + (i + 1) + '/' + RECIPIENTS.length + ' (' + progress + '%) — ' +
+      'Sukses: ' + sent + ', Gagal: ' + failed;
 
-        function perbaruiNomorUrut() {
-            document.querySelectorAll('.nomor').forEach((kolom, idx) => {
-                kolom.textContent = idx + 1;
-            });
-        }
+    if (i < RECIPIENTS.length - 1) {
+      var delay = randDelay(dMin, dMax);
+      logLine('⏳ Menunggu ' + delay + ' detik...', 'info');
+      for (var s = delay; s > 0; s--) {
+        if (BLAST_CANCEL) break;
+        await sleep(1000);
+      }
+    }
+  }
 
-        function hitungJumlah(input) {
-            const baris = input.closest('tr');
-            const volume = parseFloat(baris.querySelector('.volume').value) || 0;
-            const harga = parseFloat(baris.querySelector('.hargaSatuan').value) || 0;
-            baris.querySelector('.jumlah').textContent = (volume * harga).toLocaleString('id-ID');
-            hitungTotal();
-        }
+  BLAST_RUNNING = false;
+  $('startBlastBtn').disabled = false;
+  $('stopBlastBtn').disabled = true;
+  $('blastStatus').textContent = 'Selesai. Sukses: ' + sent + ', Gagal: ' + failed;
+  showToast('Pengiriman selesai.');
+}
 
-        function hitungTotal() {
-            let total = 0;
-            document.querySelectorAll('.jumlah').forEach(kolom => {
-                total += parseFloat(kolom.textContent.replace(/\./g, '')) || 0;
-            });
-            document.getElementById('totalAnggaran').textContent = 'Rp ' + total.toLocaleString('id-ID');
-        }
+function stopBlast(){
+  if (!BLAST_RUNNING) return;
+  BLAST_CANCEL = true;
+  logLine('Permintaan berhenti diterima...', 'err');
+}
 
-        function ambilData() {
-            const namaProyek = document.getElementById('namaProyek').value || 'Rencana_Anggaran_Belanja';
-            const lokasiProyek = document.getElementById('lokasiProyek').value || '-';
-            const tanggal = document.getElementById('tanggal').value || '-';
-            const penyusun = document.getElementById('penyusun').value || '-';
-            const totalAnggaran = document.getElementById('totalAnggaran').textContent;
+/*******************************************************
+ * BOOT
+ *******************************************************/
+(function boot(){
+  if (!APP_CONFIG.API_URL || APP_CONFIG.API_URL.indexOf('GANTI_DENGAN') !== -1) {
+    showBanner('⚠️  APP_CONFIG.API_URL belum diisi. Edit file index.html dan masukkan URL deployment Apps Script.');
+  }
+  tryAutoLogin();
+})();
+</script>
 
-            const baris = [];
-            document.querySelectorAll('.baris-data').forEach((b, idx) => {
-                baris.push({
-                    no: idx + 1,
-                    uraian: b.querySelector('.uraian').value || '-',
-                    satuan: b.querySelector('.satuan').value || '-',
-                    volume: b.querySelector('.volume').value || '0',
-                    hargaSatuan: b.querySelector('.hargaSatuan').value || '0',
-                    jumlah: b.querySelector('.jumlah').textContent || '0'
-                });
-            });
-
-            return { namaProyek, lokasiProyek, tanggal, penyusun, totalAnggaran, baris };
-        }
-
-        function unduhExcel() {
-            const d = ambilData();
-            const data = [
-                ['Rencana Anggaran Belanja'],
-                [],
-                ['Nama Proyek', d.namaProyek],
-                ['Lokasi', d.lokasiProyek],
-                ['Tanggal', d.tanggal],
-                ['Disusun Oleh', d.penyusun],
-                [],
-                ['No', 'Uraian Pekerjaan / Barang', 'Satuan', 'Volume', 'Harga Satuan (Rp)', 'Jumlah (Rp)'],
-                ...d.baris.map(r => [
-                    r.no, 
-                    r.uraian, 
-                    r.satuan, 
-                    parseFloat(r.volume) || 0, 
-                    parseFloat(r.hargaSatuan) || 0, 
-                    parseFloat(r.jumlah.replace(/\./g, '')) || 0
-                ]),
-                [],
-                ['', '', '', '', 'TOTAL ANGGARAN', d.totalAnggaran]
-            ];
-            const wb = XLSX.utils.book_new();
-            const ws = XLSX.utils.aoa_to_sheet(data);
-            XLSX.utils.book_append_sheet(wb, ws, 'RAB');
-            XLSX.writeFile(wb, `RAB_${d.namaProyek.replace(/\s+/g, '_')}.xlsx`);
-        }
-
-        function unduhPDF() {
-            const d = ambilData();
-            const el = document.createElement('div');
-            el.style.padding = '30px';
-            el.style.fontFamily = 'Arial, sans-serif';
-            el.innerHTML = `
-                <h1 style="text-align:center; border-bottom:2px solid #333; padding-bottom:10px;">Rencana Anggaran Belanja</h1>
-                <div style="margin:20px 0;">
-                    <p><strong>Nama Proyek:</strong> ${d.namaProyek}</p>
-                    <p><strong>Lokasi:</strong> ${d.lokasiProyek}</p>
-                    <p><strong>Tanggal:</strong> ${d.tanggal}</p>
-                    <p><strong>Disusun Oleh:</strong> ${d.penyusun}</p>
-                </div>
-                <table style="width:100%;border-collapse:collapse;margin:20px 0;">
-                    <thead><tr style="background:#f0f0f0;"><th style="border:1px solid #333;padding:8px;">No</th><th style="border:1px solid #333;padding:8px;">Uraian</th><th style="border:1px solid #333;padding:8px;">Satuan</th><th style="border:1px solid #333;padding:8px;">Volume</th><th style="border:1px solid #333;padding:8px;">Harga Satuan</th><th style="border:1px solid #333;padding:8px;">Jumlah</th></tr></thead>
-                    <tbody>
-                        ${d.baris.map(r => `<tr>
-                            <td style="border:1px solid #333;padding:8px;">${r.no}</td>
-                            <td style="border:1px solid #333;padding:8px;">${r.uraian}</td>
-                            <td style="border:1px solid #333;padding:8px;">${r.satuan}</td>
-                            <td style="border:1px solid #333;padding:8px;">${r.volume}</td>
-                            <td style="border:1px solid #333;padding:8px;">Rp ${parseFloat(r.hargaSatuan).toLocaleString('id-ID')}</td>
-                            <td style="border:1px solid #333;padding:8px;">Rp ${r.jumlah}</td>
-                        </tr>`).join('')}
-                    </tbody>
-                </table>
-                <p style="font-weight:bold;font-size:18px;text-align:right;">TOTAL ANGGARAN: ${d.totalAnggaran}</p>
-                <p style="margin-top:50px;text-align:right;">Disetujui,<br><br><br>(.........................)</p>
-            `;
-            const opt = {
-                margin: 10,
-                filename: `RAB_${d.namaProyek.replace(/\s+/g, '_')}.pdf`,
-                image: { type: 'jpeg', quality: 0.98 },
-                html2canvas: { scale: 2 },
-                jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
-            };
-            html2pdf().set(opt).from(el).save();
-        }
-    </script>
 </body>
 </html>
