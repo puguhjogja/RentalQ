@@ -766,7 +766,7 @@ function stopBlast(){
  * BOOT
  *******************************************************/
 (function boot(){
-  if (!APP_CONFIG.API_URL || APP_CONFIG.API_URL.indexOf('GANTI_DENGAN') !== -1) {
+  if (!APP_CONFIG.API_URL || APP_CONFIG.API_URL.indexOf('https://script.google.com/macros/s/AKfycbw7nTw7vNxzTssygmUsikOBBUfIjykE0Oub7dN6OpPymsM8Ts4434MSKDXpJARWGHtl0Q/exec') !== -1) {
     showBanner('⚠️  APP_CONFIG.API_URL belum diisi. Edit file index.html dan masukkan URL deployment Apps Script.');
   }
   tryAutoLogin();
