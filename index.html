@@ -4,6 +4,15 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>WA Blaster & Data Viewer</title>
+
+<!-- ════════════════════════════════════════════════════════════════
+     ⚠️  ISI URL WEB APP APPS SCRIPT ANDA DI SINI.
+     Format: https://script.google.com/macros/s/XXXX/exec
+     (harus diakhiri /exec, bukan /dev)
+     ════════════════════════════════════════════════════════════════ -->
+<meta name="gs-api-url"
+      content="https://script.google.com/macros/s/AKfycbz5bboG-fIS-oEBH_-ulzYy3bm6MuWmQBgQ-eHOm3UuQ9dlPjcUV1kDLYIBkoWJ5TWNNw/exec" />
+
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   :root {
@@ -14,19 +23,22 @@
     --primary-2: #128c7e;
     --accent: #3b82f6;
     --danger: #ef4444;
+    --warn: #f59e0b;
     --text: #e2e8f0;
     --muted: #94a3b8;
     --border: #334155;
   }
+  html, body { min-height: 100%; }
   body {
     font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
     background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
     color: var(--text);
-    min-height: 100vh;
     padding: 16px;
+    line-height: 1.5;
   }
   .hidden { display: none !important; }
 
+  /* ── LOGIN ── */
   #loginView {
     max-width: 420px; margin: 60px auto;
     background: var(--card);
@@ -64,7 +76,14 @@
   }
   .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 8px 20px rgba(37,211,102,.4); }
   .btn-primary:disabled { opacity: .5; cursor: not-allowed; transform: none; }
+  .link-btn {
+    background: none; border: none; color: var(--accent);
+    cursor: pointer; font-size: 13px; text-decoration: underline;
+    padding: 8px 0; width: 100%; text-align: center;
+  }
+  .link-btn:hover { color: #60a5fa; }
 
+  /* ── MAIN ── */
   #mainView { max-width: 1200px; margin: 0 auto; }
   header {
     display: flex; flex-wrap: wrap; gap: 12px;
@@ -93,10 +112,7 @@
     border: none; border-radius: 8px; cursor: pointer; font-size: 13px;
   }
 
-  .tabs {
-    display: flex; gap: 8px; margin-bottom: 16px; overflow-x: auto;
-    padding-bottom: 4px;
-  }
+  .tabs { display: flex; gap: 8px; margin-bottom: 16px; overflow-x: auto; padding-bottom: 4px; }
   .tab {
     padding: 10px 20px; background: var(--card); border: 1px solid var(--border);
     border-radius: 10px; cursor: pointer; white-space: nowrap;
@@ -143,7 +159,7 @@
     font-weight: 600; position: sticky; top: 0;
     border-bottom: 1px solid var(--border);
   }
-  tbody td { padding: 10px 14px; border-bottom: 1px solid var(--border); }
+  tbody td { padding: 10px 14px; border-bottom: 1px solid var(--border); word-break: break-word; }
   tbody tr:hover { background: rgba(255,255,255,.02); }
   .empty { text-align: center; padding: 30px; color: var(--muted); }
 
@@ -194,11 +210,12 @@
     background: var(--card); border: 1px solid var(--border);
     box-shadow: 0 10px 30px rgba(0,0,0,.4);
     z-index: 9999; opacity: 0; transform: translateY(20px);
-    transition: all .3s; max-width: 320px;
+    transition: all .3s; max-width: 340px;
   }
   .toast.show { opacity: 1; transform: translateY(0); }
   .toast.success { border-color: var(--primary); }
   .toast.error   { border-color: var(--danger); }
+  .toast.warn    { border-color: var(--warn); }
 
   .pagination {
     display: flex; flex-wrap: wrap; align-items: center;
@@ -206,6 +223,18 @@
     font-size: 13px; color: var(--muted);
   }
   .pagination .btn-sm { padding: 7px 14px; }
+
+  .banner {
+    padding: 12px 16px; border-radius: 10px; margin-bottom: 16px;
+    font-size: 13px; display: none; line-height: 1.5;
+  }
+  .banner.error { background: #7f1d1d; border: 1px solid var(--danger); display: block; }
+  .banner.warn  { background: #78350f; border: 1px solid var(--warn); display: block; }
+  .banner.info  { background: #1e3a8a; border: 1px solid var(--accent); display: block; }
+  .banner code {
+    background: rgba(0,0,0,.35); padding: 2px 6px; border-radius: 4px;
+    font-family: 'Consolas', monospace; font-size: 12px; word-break: break-all;
+  }
 
   @media (max-width: 640px) {
     body { padding: 10px; }
@@ -216,7 +245,7 @@
     .user-badge { font-size: 11px; padding: 6px 10px; }
   }
 
-  .loading {
+  .spinner {
     display: inline-block; width: 16px; height: 16px;
     border: 2px solid rgba(255,255,255,.3);
     border-top-color: #fff; border-radius: 50%;
@@ -224,19 +253,13 @@
     vertical-align: middle; margin-right: 6px;
   }
   @keyframes spin { to { transform: rotate(360deg); } }
-
-  .banner-error {
-    background: #7f1d1d; border: 1px solid var(--danger);
-    padding: 12px 16px; border-radius: 10px; margin-bottom: 16px;
-    font-size: 13px; display: none;
-  }
 </style>
 </head>
 <body>
 
-<div id="bannerError" class="banner-error"></div>
+<div id="banner" class="banner"></div>
 
-<!-- ================= LOGIN ================= -->
+<!-- ══════════════════ LOGIN ══════════════════ -->
 <div id="loginView">
   <h1>💬 WA Blaster</h1>
   <p>Masuk untuk mengakses aplikasi</p>
@@ -251,15 +274,18 @@
     </div>
     <button type="submit" class="btn btn-primary" id="loginBtn">Masuk</button>
   </form>
+  <button type="button" class="link-btn" onclick="testConnection()">
+    🔌 Test koneksi ke server
+  </button>
 </div>
 
-<!-- ================= MAIN ================= -->
+<!-- ══════════════════ MAIN ══════════════════ -->
 <div id="mainView" class="hidden">
   <header>
     <div class="brand">
       <div class="brand-logo">💬</div>
       <div>
-        <h2>WA Blaster & Data Viewer</h2>
+        <h2>WA Blaster &amp; Data Viewer</h2>
         <small>Aplikasi pengiriman pesan &amp; data</small>
       </div>
     </div>
@@ -278,6 +304,7 @@
     <div class="tab" data-tab="tabBlast">📤 WA Blaster</div>
   </div>
 
+  <!-- TAB DATA -->
   <div id="tabData" class="tab-content">
     <div class="card">
       <h3>Data Hasil Pencarian</h3>
@@ -290,7 +317,7 @@
       <div id="dataLoading" class="empty">Memuat data...</div>
       <div id="dataTableWrap" class="hidden">
         <div class="table-wrap">
-          <table id="dataTable">
+          <table>
             <thead><tr id="dataHead"></tr></thead>
             <tbody id="dataBody"></tbody>
           </table>
@@ -306,6 +333,7 @@
     </div>
   </div>
 
+  <!-- TAB IMPORT URL -->
   <div id="tabImport" class="tab-content hidden">
     <div class="card">
       <h3>Edit Cell importURL!A2</h3>
@@ -323,6 +351,7 @@
     </div>
   </div>
 
+  <!-- TAB BLAST -->
   <div id="tabBlast" class="tab-content hidden">
     <div class="card">
       <h3>Template Pesan WhatsApp</h3>
@@ -374,115 +403,199 @@
 <div class="toast" id="toast"></div>
 
 <script>
-/*******************************************************
- * KONFIGURASI
- * ⚠️  GANTI dengan URL Web App Apps Script Anda.
- * Contoh: https://script.google.com/macros/s/XXXXXXX/exec
- *******************************************************/
-const APP_CONFIG = {
-  API_URL: 'https://script.google.com/macros/s/AKfycbyJ3V4dYwy9U2M97TfOYsXl1HcpMmBJjSQ6LTMIYwN0raXGys-U3qDZ898I_eiFE0P23w/exec'
-};
+/**********************************************************************
+ * CONFIG — dibaca dari <meta name="gs-api-url"> di atas
+ **********************************************************************/
+var APP_CONFIG = (function () {
+  var meta = document.querySelector('meta[name="gs-api-url"]');
+  var url = (meta && meta.getAttribute('content') || '').trim();
+  return { API_URL: url };
+})();
 
-/*******************************************************
+/**********************************************************************
  * STATE
- *******************************************************/
-let TOKEN = null;
-let USER = null;
-let PAGE = 1;
-let PAGE_SIZE = 20;
-let TOTAL_PAGES = 1;
-let RECIPIENTS = [];
-let BLAST_RUNNING = false;
-let BLAST_CANCEL = false;
-let JSONP_SEQ = 0;
+ **********************************************************************/
+var TOKEN = null;
+var USER = null;
+var PAGE = 1;
+var PAGE_SIZE = 20;
+var TOTAL_PAGES = 1;
+var RECIPIENTS = [];
+var BLAST_RUNNING = false;
+var BLAST_CANCEL = false;
+var JSONP_SEQ = 0;
+var CONN_TESTED = false;
 
-/*******************************************************
+/**********************************************************************
  * UTIL
- *******************************************************/
-function $(id){ return document.getElementById(id); }
+ **********************************************************************/
+function $(id) { return document.getElementById(id); }
 
-function showToast(msg, type){
+function showToast(msg, type) {
   type = type || 'success';
-  const t = $('toast');
+  var t = $('toast');
   t.textContent = msg;
   t.className = 'toast show ' + type;
   clearTimeout(t._tid);
-  t._tid = setTimeout(function(){ t.className = 'toast ' + type; }, 3500);
+  t._tid = setTimeout(function () { t.className = 'toast ' + type; }, 3500);
 }
-function showBanner(msg){
-  const b = $('bannerError');
-  b.textContent = msg;
-  b.style.display = 'block';
-}
-function hideBanner(){ $('bannerError').style.display = 'none'; }
 
-function escapeHtml(s){
+function showBanner(html, type) {
+  var b = $('banner');
+  b.className = 'banner ' + (type || 'info');
+  b.innerHTML = html;
+}
+
+function hideBanner() {
+  var b = $('banner');
+  b.className = 'banner';
+  b.innerHTML = '';
+}
+
+function escapeHtml(s) {
   return String(s === null || s === undefined ? '' : s)
-    .replace(/[&<>"']/g, function(c){
-      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+    .replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
     });
 }
 
-/**
- * JSONP call ke Apps Script (menghindari masalah CORS).
- */
-function callGS(fn){
-  var args = Array.prototype.slice.call(arguments, 1);
-  return new Promise(function(resolve, reject){
-    var cbName = '__jsonp_cb_' + (++JSONP_SEQ) + '_' + Date.now();
-    var script = document.createElement('script');
-    var timeout = setTimeout(function(){
-      cleanup();
-      reject(new Error('Timeout memanggil server (30s). Periksa API_URL.'));
-    }, 30000);
+function apiUrlLooksValid() {
+  var u = APP_CONFIG.API_URL;
+  if (!u) return false;
+  if (u.indexOf('GANTI_DENGAN') !== -1) return false;
+  if (!/^https:\/\/script\.google(usercontent)?\.com\/macros\/s\/[^\/]+\/(exec|dev)$/.test(u)) {
+    // toleran juga terhadap /exec tanpa trailing
+    return /^https:\/\/script\.google(usercontent)?\.com\/macros\/s\/.+\/(exec|dev)(\?.*)?$/.test(u);
+  }
+  return true;
+}
 
-    function cleanup(){
+/**********************************************************************
+ * JSONP CALL — dengan retry 2x
+ **********************************************************************/
+function callGS(fn) {
+  var args = Array.prototype.slice.call(arguments, 1);
+  return _jsonpAttempt(fn, args, 0);
+}
+
+function _jsonpAttempt(fn, args, attempt) {
+  return new Promise(function (resolve, reject) {
+    if (!APP_CONFIG.API_URL) {
+      return reject(new Error('API_URL kosong di index.html'));
+    }
+    if (APP_CONFIG.API_URL.indexOf('GANTI_DENGAN') !== -1) {
+      return reject(new Error('API_URL masih placeholder. Ganti dulu di <head> index.html'));
+    }
+
+    var cbName = '__jsonp_' + (++JSONP_SEQ) + '_' + Date.now();
+    var script = document.createElement('script');
+    var finished = false;
+
+    var timeout = setTimeout(function () {
+      if (finished) return;
+      finished = true;
+      cleanup();
+      if (attempt < 2) {
+        return _jsonpAttempt(fn, args, attempt + 1).then(resolve, reject);
+      }
+      reject(new Error('Timeout 20s menghubungi server. ' +
+        'Cek koneksi internet atau blokir script.google.com.'));
+    }, 20000);
+
+    function cleanup() {
       clearTimeout(timeout);
-      try { delete window[cbName]; } catch(e){ window[cbName] = undefined; }
+      try { delete window[cbName]; } catch (e) { window[cbName] = undefined; }
       if (script.parentNode) script.parentNode.removeChild(script);
     }
 
-    window[cbName] = function(data){
+    window[cbName] = function (data) {
+      if (finished) return;
+      finished = true;
       cleanup();
       resolve(data);
     };
 
-    var url = APP_CONFIG.API_URL +
-      '?fn=' + encodeURIComponent(fn) +
-      '&args=' + encodeURIComponent(JSON.stringify(args)) +
-      '&callback=' + encodeURIComponent(cbName) +
-      '&_t=' + Date.now();
+    script.onerror = function () {
+      if (finished) return;
+      finished = true;
+      cleanup();
+      if (attempt < 2) {
+        return _jsonpAttempt(fn, args, attempt + 1).then(resolve, reject);
+      }
+      reject(new Error(
+        'Server tidak bisa dijangkau (script error). Kemungkinan:\n' +
+        '  • Deployment bukan "Anyone"\n' +
+        '  • URL salah / belum /exec\n' +
+        '  • script.google.com diblokir jaringan Anda'
+      ));
+    };
+
+    var url = APP_CONFIG.API_URL
+      + (APP_CONFIG.API_URL.indexOf('?') === -1 ? '?' : '&')
+      + 'fn=' + encodeURIComponent(fn)
+      + '&args=' + encodeURIComponent(JSON.stringify(args))
+      + '&callback=' + encodeURIComponent(cbName)
+      + '&_t=' + Date.now();
 
     script.src = url;
-    script.onerror = function(){
-      cleanup();
-      reject(new Error('Gagal menghubungi server. Periksa API_URL & deployment.'));
-    };
+    script.async = true;
     document.body.appendChild(script);
   });
 }
 
-function logLine(msg, cls){
-  cls = cls || 'info';
-  var box = $('logBox');
-  var line = document.createElement('div');
-  line.className = cls;
-  line.textContent = '[' + new Date().toLocaleTimeString() + '] ' + msg;
-  box.appendChild(line);
-  box.scrollTop = box.scrollHeight;
+/**********************************************************************
+ * TEST KONEKSI
+ **********************************************************************/
+async function testConnection() {
+  hideBanner();
+  if (!apiUrlLooksValid()) {
+    showBanner('❌ URL API belum diset dengan benar. Buka file <code>index.html</code>, ' +
+      'edit baris <code>&lt;meta name="gs-api-url"&gt;</code> dan ganti dengan URL ' +
+      '<b>Web App Apps Script</b> Anda (harus diakhiri <code>/exec</code>).', 'error');
+    return;
+  }
+  showToast('Menguji koneksi...', 'warn');
+  try {
+    var res = await callGS('ping');
+    if (res && res.ok) {
+      showBanner('✅ Koneksi berhasil. Server version: <b>' + escapeHtml(res.version || '?') +
+        '</b> • Waktu server: ' + escapeHtml(res.ts || '?'), 'info');
+      showToast('Koneksi OK!');
+      CONN_TESTED = true;
+    } else {
+      showBanner('⚠️ Server merespons tapi tidak OK: <code>' + escapeHtml(JSON.stringify(res)) + '</code>', 'warn');
+    }
+  } catch (err) {
+    showBanner('❌ Gagal uji koneksi.<br><br>' +
+      '<b>Pesan:</b> <code>' + escapeHtml(err.message) + '</code><br><br>' +
+      '<b>Yang harus dicek:</b><br>' +
+      '1. Buka URL ini di tab baru → harus muncul JSON <code>{"ok":true,...}</code>:<br>' +
+      '<code>' + escapeHtml(APP_CONFIG.API_URL) + '?fn=ping&amp;callback=cb</code><br>' +
+      '2. Kalau muncul halaman login Google → buka <b>Deploy → Manage deployments</b>, ' +
+      'edit deployment, set <b>Who has access = Anyone</b>, deploy ulang.<br>' +
+      '3. Pastikan URL diakhiri <code>/exec</code> (bukan <code>/dev</code>).', 'error');
+  }
 }
 
-/*******************************************************
+/**********************************************************************
  * LOGIN
- *******************************************************/
-$('loginForm').addEventListener('submit', async function(e){
+ **********************************************************************/
+$('loginForm').addEventListener('submit', async function (e) {
   e.preventDefault();
   hideBanner();
+
+  if (!apiUrlLooksValid()) {
+    showBanner('❌ URL API belum diset dengan benar di <code>index.html</code>. ' +
+      'Lihat petunjuk di komentar file.', 'error');
+    return;
+  }
+
   var btn = $('loginBtn');
   var user = $('loginUser').value.trim();
   var pass = $('loginPass').value;
   btn.disabled = true;
-  btn.innerHTML = '<span class="loading"></span> Memproses...';
+  btn.innerHTML = '<span class="spinner"></span> Memproses...';
+
   try {
     var res = await callGS('login', user, pass);
     if (!res || !res.ok) {
@@ -490,50 +603,66 @@ $('loginForm').addEventListener('submit', async function(e){
     } else {
       TOKEN = res.token;
       USER = res;
-      localStorage.setItem('wa_token', TOKEN);
-      localStorage.setItem('wa_user', JSON.stringify(res));
+      try {
+        localStorage.setItem('wa_token', TOKEN);
+        localStorage.setItem('wa_user', JSON.stringify(res));
+      } catch (e) {}
       showToast('Login berhasil!');
       enterApp();
     }
   } catch (err) {
-    showBanner('❌ ' + err.message);
-    showToast('Error: ' + err.message, 'error');
+    showToast('Gagal menghubungi server', 'error');
+    showBanner('❌ <b>Gagal menghubungi server</b><br><br>' +
+      '<b>Pesan:</b> <code>' + escapeHtml(err.message) + '</code><br><br>' +
+      'Klik tombol <b>🔌 Test koneksi ke server</b> di bawah form login untuk diagnosa, ' +
+      'atau buka URL berikut di tab baru:<br>' +
+      '<code>' + escapeHtml(APP_CONFIG.API_URL) + '?fn=ping&amp;callback=cb</code>', 'error');
   } finally {
     btn.disabled = false;
     btn.innerHTML = 'Masuk';
   }
 });
 
-async function tryAutoLogin(){
-  var saved = localStorage.getItem('wa_token');
+async function tryAutoLogin() {
+  var saved;
+  try { saved = localStorage.getItem('wa_token'); } catch (e) { saved = null; }
   if (!saved) return;
+  if (!apiUrlLooksValid()) return;
   try {
     var valid = await callGS('validateToken', saved);
     if (valid && valid.username) {
       TOKEN = saved;
-      USER = JSON.parse(localStorage.getItem('wa_user') || '{}');
+      try { USER = JSON.parse(localStorage.getItem('wa_user') || '{}'); } catch (e) { USER = {}; }
       USER.username = valid.username;
       USER.role = valid.role;
       USER.expired = valid.expired;
       enterApp();
     } else {
-      localStorage.removeItem('wa_token');
-      localStorage.removeItem('wa_user');
+      try {
+        localStorage.removeItem('wa_token');
+        localStorage.removeItem('wa_user');
+      } catch (e) {}
     }
-  } catch(e){
-    // biarkan diam; user bisa login manual
+  } catch (e) {
+    // biarkan; user bisa login manual
   }
 }
 
-function doLogout(){
+async function doLogout() {
+  try {
+    if (TOKEN) await callGS('logout', TOKEN);
+  } catch (e) {}
   TOKEN = null; USER = null;
-  localStorage.removeItem('wa_token');
-  localStorage.removeItem('wa_user');
+  try {
+    localStorage.removeItem('wa_token');
+    localStorage.removeItem('wa_user');
+  } catch (e) {}
   $('mainView').classList.add('hidden');
   $('loginView').classList.remove('hidden');
+  hideBanner();
 }
 
-function enterApp(){
+function enterApp() {
   hideBanner();
   $('loginView').classList.add('hidden');
   $('mainView').classList.remove('hidden');
@@ -544,42 +673,42 @@ function enterApp(){
   updatePreview();
 }
 
-/*******************************************************
+/**********************************************************************
  * TABS
- *******************************************************/
-document.querySelectorAll('.tab').forEach(function(tab){
-  tab.addEventListener('click', function(){
-    document.querySelectorAll('.tab').forEach(function(t){ t.classList.remove('active'); });
+ **********************************************************************/
+document.querySelectorAll('.tab').forEach(function (tab) {
+  tab.addEventListener('click', function () {
+    document.querySelectorAll('.tab').forEach(function (t) { t.classList.remove('active'); });
     tab.classList.add('active');
-    document.querySelectorAll('.tab-content').forEach(function(c){ c.classList.add('hidden'); });
+    document.querySelectorAll('.tab-content').forEach(function (c) { c.classList.add('hidden'); });
     $(tab.dataset.tab).classList.remove('hidden');
     if (tab.dataset.tab === 'tabBlast') loadRecipients();
   });
 });
 
-/*******************************************************
- * DATA TABLE
- *******************************************************/
-async function loadData(){
+/**********************************************************************
+ * DATA
+ **********************************************************************/
+async function loadData() {
   var dl = $('dataLoading');
   dl.classList.remove('hidden');
   dl.textContent = 'Memuat data...';
   $('dataTableWrap').classList.add('hidden');
   try {
     var res = await callGS('getResultData', TOKEN, PAGE, PAGE_SIZE);
-    if (!res || !res.ok) { dl.textContent = (res && res.msg) || 'Gagal memuat.'; return; }
-
+    if (!res || !res.ok) {
+      dl.textContent = (res && res.msg) || 'Gagal memuat.';
+      return;
+    }
     if (!res.rows.length) {
       dl.textContent = 'Belum ada data pada sheet Hasil Pencarian.';
       return;
     }
-
-    $('dataHead').innerHTML = res.headers.map(function(h){
+    $('dataHead').innerHTML = res.headers.map(function (h) {
       return '<th>' + escapeHtml(h) + '</th>';
     }).join('');
-
-    $('dataBody').innerHTML = res.rows.map(function(r){
-      return '<tr>' + r.map(function(c){
+    $('dataBody').innerHTML = res.rows.map(function (r) {
+      return '<tr>' + r.map(function (c) {
         return '<td>' + escapeHtml(c) + '</td>';
       }).join('') + '</tr>';
     }).join('');
@@ -598,22 +727,21 @@ async function loadData(){
     $('dataTableWrap').classList.remove('hidden');
   } catch (err) {
     dl.textContent = 'Error: ' + err.message;
-    showBanner('❌ ' + err.message);
   }
 }
 
-function changePage(delta){
+function changePage(delta) {
   var next = PAGE + delta;
   if (next < 1 || next > TOTAL_PAGES) return;
   PAGE = next;
   loadData();
 }
 
-/*******************************************************
+/**********************************************************************
  * DOWNLOAD
- *******************************************************/
-async function downloadFile(format){
-  showToast('Menyiapkan file ' + format.toUpperCase() + '...');
+ **********************************************************************/
+async function downloadFile(format) {
+  showToast('Menyiapkan file ' + format.toUpperCase() + '...', 'warn');
   try {
     var res = await callGS('exportData', TOKEN, format);
     if (!res || !res.ok) {
@@ -629,49 +757,50 @@ async function downloadFile(format){
     a.href = url; a.download = res.name;
     document.body.appendChild(a); a.click();
     document.body.removeChild(a);
-    setTimeout(function(){ URL.revokeObjectURL(url); }, 5000);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 5000);
     showToast('File berhasil diunduh.');
   } catch (err) {
     showToast('Error: ' + err.message, 'error');
   }
 }
 
-/*******************************************************
+/**********************************************************************
  * IMPORT URL
- *******************************************************/
-async function loadImportUrl(){
+ **********************************************************************/
+async function loadImportUrl() {
   try {
     var res = await callGS('getImportURL', TOKEN);
     if (res && res.ok) $('importUrlInput').value = res.value || '';
-  } catch(e){}
+  } catch (e) {}
 }
-async function saveImportUrl(){
+
+async function saveImportUrl() {
   var val = $('importUrlInput').value;
   try {
     var res = await callGS('updateImportURL', TOKEN, val);
     if (res && res.ok) showToast('URL berhasil disimpan ke A2.');
     else showToast((res && res.msg) || 'Gagal menyimpan.', 'error');
-  } catch(e){
+  } catch (e) {
     showToast('Error: ' + e.message, 'error');
   }
 }
 
-/*******************************************************
+/**********************************************************************
  * BLAST
- *******************************************************/
-async function loadRecipients(showNotif){
+ **********************************************************************/
+async function loadRecipients(showNotif) {
   try {
     var res = await callGS('getRecipients', TOKEN);
     if (!res || !res.ok) { showToast((res && res.msg) || 'Gagal.', 'error'); return; }
     RECIPIENTS = res.recipients || [];
     $('totalRecipients').textContent = RECIPIENTS.length;
     if (showNotif) showToast('Penerima dimuat: ' + RECIPIENTS.length);
-  } catch(e) {
+  } catch (e) {
     showToast('Error: ' + e.message, 'error');
   }
 }
 
-function updatePreview(){
+function updatePreview() {
   var raw = $('waMessage').value || '';
   var sampleName = (RECIPIENTS[0] && RECIPIENTS[0].name) || 'Pelanggan';
   var preview = raw.replace(/\{name\}/g, sampleName);
@@ -679,14 +808,14 @@ function updatePreview(){
 }
 $('waMessage').addEventListener('input', updatePreview);
 
-function randDelay(min, max){
+function randDelay(min, max) {
   return Math.floor(Math.random() * (max - min + 1)) + min;
 }
-function sleep(ms){
-  return new Promise(function(res){ setTimeout(res, ms); });
+function sleep(ms) {
+  return new Promise(function (res) { setTimeout(res, ms); });
 }
 
-async function startBlast(){
+async function startBlast() {
   if (BLAST_RUNNING) return;
   if (!RECIPIENTS.length) { showToast('Tidak ada penerima.', 'error'); return; }
   var rawMsg = $('waMessage').value.trim();
@@ -728,7 +857,7 @@ async function startBlast(){
           logLine('✅ ' + r.name + ' (' + r.phone + ') — terkirim via API', 'ok');
         }
       }
-    } catch(e) {
+    } catch (e) {
       failed++;
       logLine('❌ ' + r.name + ' (' + r.phone + ') — ' + e.message, 'err');
     }
@@ -756,20 +885,28 @@ async function startBlast(){
   showToast('Pengiriman selesai.');
 }
 
-function stopBlast(){
+function stopBlast() {
   if (!BLAST_RUNNING) return;
   BLAST_CANCEL = true;
   logLine('Permintaan berhenti diterima...', 'err');
 }
 
-/*******************************************************
+/**********************************************************************
  * BOOT
- *******************************************************/
-(function boot(){
-  if (!APP_CONFIG.API_URL || APP_CONFIG.API_URL.indexOf('https://script.google.com/macros/s/AKfycbw7nTw7vNxzTssygmUsikOBBUfIjykE0Oub7dN6OpPymsM8Ts4434MSKDXpJARWGHtl0Q/exec') !== -1) {
-    showBanner('⚠️  APP_CONFIG.API_URL belum diisi. Edit file index.html dan masukkan URL deployment Apps Script.');
+ **********************************************************************/
+(function boot() {
+  if (!apiUrlLooksValid()) {
+    showBanner(
+      '⚠️ <b>URL API belum diset.</b><br>' +
+      'Buka file <code>index.html</code>, edit tag ' +
+      '<code>&lt;meta name="gs-api-url" content="..."&gt;</code> di bagian &lt;head&gt;, ' +
+      'lalu ganti dengan URL Web App Apps Script Anda (diakhiri <code>/exec</code>).<br>' +
+      'Contoh: <code>https://script.google.com/macros/s/AKfycb.../exec</code>',
+      'warn'
+    );
+  } else {
+    tryAutoLogin();
   }
-  tryAutoLogin();
 })();
 </script>
 
